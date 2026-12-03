@@ -1,0 +1,32 @@
+.test-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.test-progress-bar {
+  max-width: 240px;
+  height: 9px;
+}
+
+.diag-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.diag-brand:hover {
+  text-decoration: none;
+}
+
+@media (max-width: 620px) {
+  .test-progress-bar {
+    display: none;
+  }
+}

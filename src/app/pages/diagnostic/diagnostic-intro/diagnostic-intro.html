@@ -1,0 +1,102 @@
+<div class="diag-wrap">
+  <header class="diag-topbar">
+    <a routerLink="/" class="diag-brand">
+      <span class="brand-mark"><app-icon name="brain" /></span>
+      <span>LógicaPlay</span>
+    </a>
+    <div class="btn-row">
+      <span class="xp-pill"><app-icon name="hand" /> {{ usuario()?.nombre }}</span>
+      <a class="btn-game ghost sm" routerLink="/app/dashboard">Ir al dashboard</a>
+    </div>
+  </header>
+
+  <main class="diag-content">
+    <section class="game-card card-pad">
+      <div class="flex-between">
+        <span class="pill">Paso 1 de 3 · Diagnóstico</span>
+        <span class="pill green"><app-icon name="robot" /> IA adaptativa local</span>
+      </div>
+
+      <h1 class="mt-16 diag-title">Descubre tu nivel real en lógica de programación</h1>
+      <p class="muted mt-12">
+        Responde 10 preguntas. El motor adaptativo ajustará la dificultad de cada pregunta
+        según tu desempeño: si aciertas, sube el reto; si fallas, refuerza lo básico. No hay
+        penalización por equivocarse.
+      </p>
+
+      <div class="diag-facts">
+        <div class="diag-fact">
+          <strong>10</strong>
+          <span>preguntas</span>
+        </div>
+        <div class="diag-fact">
+          <strong>~8</strong>
+          <span>minutos</span>
+        </div>
+        <div class="diag-fact">
+          <strong>4</strong>
+          <span>módulos evaluados</span>
+        </div>
+        <div class="diag-fact">
+          <strong>0</strong>
+          <span>penalizaciones</span>
+        </div>
+      </div>
+
+      <div class="soft-card mt-20">
+        <h3 class="mb-12">¿Cómo funciona el motor adaptativo?</h3>
+        <div class="rule-list">
+          <div class="rule-item">
+            <span>1</span>
+            <p>Estimamos tu habilidad inicial y elegimos la primera pregunta de dificultad media.</p>
+          </div>
+          <div class="rule-item">
+            <span>2</span>
+            <p>Cada respuesta actualiza tu nivel estimado con un modelo logístico (tipo Elo).</p>
+          </div>
+          <div class="rule-item">
+            <span>3</span>
+            <p>La siguiente pregunta se elige según tu nueva habilidad y el módulo pendiente.</p>
+          </div>
+          <div class="rule-item">
+            <span>4</span>
+            <p>Al final recibes un nivel: principiante, intermedio o avanzado, y una recomendación.</p>
+          </div>
+        </div>
+      </div>
+
+      @if (resultado(); as r) {
+        <div class="result-preview mt-20">
+          <div class="result-preview-icon">
+            <app-icon [name]="nivelIcono(r.nivel)" />
+          </div>
+          <div class="result-preview-body">
+            <span class="pill orange">Diagnóstico anterior</span>
+            <h3 class="mt-8">Tu nivel actual: {{ r.nivel | titlecase }}</h3>
+            <p class="muted small mt-8">{{ r.recomendacion }}</p>
+          </div>
+          <div class="result-preview-score">
+            <strong>{{ r.puntaje }}%</strong>
+            <span>{{ r.aciertos }}/{{ r.total }} aciertos</span>
+          </div>
+        </div>
+
+        <div class="btn-row mt-20">
+          <button class="btn-game green" (click)="iniciar(true)" [disabled]="cargando()">
+            <app-icon name="rotate" />
+            {{ cargando() ? 'Preparando...' : 'Repetir diagnóstico' }}
+          </button>
+          <a class="btn-game ghost" routerLink="/app/dashboard">Continuar mi ruta actual</a>
+        </div>
+      } @else {
+        <div class="btn-row mt-24">
+          <button class="btn-game lg" (click)="iniciar(false)" [disabled]="cargando()">
+            <app-icon name="rocket" />
+            {{ cargando() ? 'Preparando test...' : 'Comenzar diagnóstico' }}
+          </button>
+          <a class="btn-game ghost lg" routerLink="/app/dashboard">Explorar primero</a>
+        </div>
+      }
+    </section>
+  </main>
+</div>

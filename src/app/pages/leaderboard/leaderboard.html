@@ -1,0 +1,62 @@
+@if (cargando()) {
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <span>Cargando la clasificación...</span>
+  </div>
+} @else if (datos(); as d) {
+  <div class="section-head">
+    <div>
+      <span class="pill orange">Pantalla 9</span>
+      <h1 class="mt-12">Tabla de clasificación</h1>
+      <p class="muted mt-8">Compite con otros estudiantes por experiencia (XP).</p>
+    </div>
+    <span class="pill green">Tu posición: #{{ d.posicion }}</span>
+  </div>
+
+  <section class="podium">
+    @for (estudiante of podio(); track estudiante.id) {
+      <article class="podium-item" [class.first]="estudiante.posicion === 1">
+        <span class="podium-medal"><app-icon [name]="medallaIcono(estudiante.posicion)" /></span>
+        <app-avatar [nombre]="estudiante.nombre" [color]="estudiante.avatar" />
+        <strong>{{ estudiante.nombre }}</strong>
+        <span>Nivel {{ estudiante.nivel }} · <app-icon [name]="nivelIcono(estudiante.diagnostico_nivel)" /></span>
+        <div class="rank-xp mt-8">{{ estudiante.xp }} XP</div>
+      </article>
+    }
+  </section>
+
+  <section class="game-card card-pad">
+    <div class="flex-between mb-16">
+      <h2>Ranking general</h2>
+      <span class="muted small">Top 20 estudiantes</span>
+    </div>
+
+    <div class="rank-list">
+      @for (estudiante of d.ranking; track estudiante.id) {
+        <div class="rank-row" [class.me]="esYo(estudiante.id)">
+          <span class="rank-pos">{{ estudiante.posicion }}</span>
+          <app-avatar [nombre]="estudiante.nombre" [color]="estudiante.avatar" />
+          <div>
+            <strong>
+              {{ estudiante.nombre }}
+              @if (esYo(estudiante.id)) {
+                <span class="pill green">Tú</span>
+              }
+            </strong>
+            <span>Nivel {{ estudiante.nivel }} · <app-icon name="fire" /> {{ estudiante.racha }} días</span>
+          </div>
+          <span class="rank-xp">{{ estudiante.xp }} XP</span>
+        </div>
+      }
+    </div>
+
+    @if (d.posicion > 20) {
+      <div class="soft-card mt-16">
+        <p class="small muted">
+          Tu posición actual es <strong>#{{ d.posicion }}</strong>. Sigue completando retos
+          para entrar al top 20.
+        </p>
+      </div>
+    }
+  </section>
+}

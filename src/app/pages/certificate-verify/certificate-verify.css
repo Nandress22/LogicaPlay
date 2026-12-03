@@ -1,0 +1,49 @@
+.verify-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 30px 18px;
+}
+
+.verify-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 1.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.verify-brand:hover {
+  text-decoration: none;
+}
+
+.verify-card {
+  width: min(620px, 100%);
+}
+
+.verify-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.verify-row:last-child {
+  border-bottom: 0;
+}
+
+.verify-row span {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.mono {
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+}

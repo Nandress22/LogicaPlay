@@ -1,0 +1,134 @@
+@if (cargando()) {
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <span>Cargando tu perfil...</span>
+  </div>
+} @else if (perfil(); as p) {
+  <div class="section-head">
+    <div>
+      <span class="pill">Mi cuenta</span>
+      <h1 class="mt-12">Perfil del estudiante</h1>
+      <p class="muted mt-8">Personaliza tu avatar y revisa tus logros.</p>
+    </div>
+    <a class="btn-game ghost" routerLink="/app/dashboard"><app-icon name="arrow-left" /> Volver al dashboard</a>
+  </div>
+
+  <section class="profile-hero game-card card-pad">
+    <div class="profile-main">
+      <app-avatar [nombre]="p.usuario.nombre" [color]="p.usuario.avatar" size="lg" />
+      <div>
+        <h2>{{ p.usuario.nombre }}</h2>
+        <p class="muted small">{{ p.usuario.correo }}</p>
+        <div class="btn-row mt-12">
+          <span class="pill">
+            <app-icon [name]="nivelIcono(p.usuario.diagnostico_nivel)" /> Nivel
+            {{ p.usuario.diagnostico_nivel || 'sin diagnóstico' }}
+          </span>
+          <span class="pill orange"><app-icon name="fire" /> Racha {{ p.usuario.racha }}</span>
+          <span class="pill green"><app-icon name="trophy" /> Posición #{{ p.estadisticas.posicion }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid profile-stats">
+      <div class="stat-card">
+        <div class="stat-icon"><app-icon name="bolt" /></div>
+        <div class="stat-value">{{ p.usuario.xp }}</div>
+        <div class="stat-label">XP total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><app-icon name="bullseye" /></div>
+        <div class="stat-value">{{ p.estadisticas.lecciones_completadas }}/18</div>
+        <div class="stat-label">Retos completados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><app-icon name="medal" /></div>
+        <div class="stat-value">{{ insigniasObtenidas() }}</div>
+        <div class="stat-label">Insignias</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="two-col mt-24">
+    <section class="game-card card-pad">
+      <h2 class="mb-16">Editar perfil</h2>
+
+      <label class="field-label">Nombre completo</label>
+      <input
+        class="search-input mt-8"
+        [value]="nombre()"
+        (input)="nombre.set($any($event.target).value)"
+        maxlength="120"
+      />
+
+      <label class="field-label mt-20">Elige tu avatar</label>
+      <div class="avatar-picker mt-8">
+        @for (opcion of avatares; track opcion) {
+          <button
+            type="button"
+            class="avatar-option"
+            [class.selected]="avatar() === opcion"
+            (click)="avatar.set(opcion)"
+          >
+            <app-avatar [nombre]="nombre()" [color]="opcion" size="sm" />
+          </button>
+        }
+      </div>
+
+      <button class="btn-game mt-24" [disabled]="guardando()" (click)="guardar()">
+        {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+      </button>
+    </section>
+
+    <section class="game-card card-pad">
+      <h2 class="mb-16">Resumen de progreso</h2>
+      <div class="progress-label">
+        <span>Ruta completada</span>
+        <span>{{ p.estadisticas.lecciones_completadas }}/18</span>
+      </div>
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          [style.width.%]="(p.estadisticas.lecciones_completadas / 18) * 100"
+        ></div>
+      </div>
+
+      <div class="soft-card mt-20">
+        <p class="small muted">
+          Nivel actual: <strong>{{ p.usuario.nivel }}</strong> · Habilidad estimada:
+          <strong>{{ p.usuario.habilidad }}</strong>
+        </p>
+        <p class="small muted mt-8">
+          Miembro desde
+          {{ p.usuario.creado_en | date: 'dd/MM/yyyy' }}
+        </p>
+      </div>
+
+      <div class="btn-row mt-20">
+        <a class="btn-game ghost sm" routerLink="/app/glosario"><app-icon name="book" /> Glosario</a>
+        <a class="btn-game ghost sm" routerLink="/app/clasificacion"><app-icon name="trophy" /> Ranking</a>
+        <a class="btn-game ghost sm" routerLink="/app/evaluacion-final"><app-icon name="graduation-cap" /> Certificado</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="game-card card-pad mt-24">
+    <div class="flex-between mb-16">
+      <div>
+        <span class="pill orange">Logros</span>
+        <h2 class="mt-8">Todas las insignias</h2>
+      </div>
+      <span class="muted small">{{ insigniasObtenidas() }}/{{ p.insignias.length }} obtenidas</span>
+    </div>
+
+    <div class="badge-grid">
+      @for (insignia of p.insignias; track insignia.id) {
+        <div class="badge-card" [class.locked]="!insignia.obtenida">
+          <div class="badge-ico"><app-icon [name]="insignia.icono" /></div>
+          <strong>{{ insignia.nombre }}</strong>
+          <span>{{ insignia.descripcion }}</span>
+        </div>
+      }
+    </div>
+  </section>
+}

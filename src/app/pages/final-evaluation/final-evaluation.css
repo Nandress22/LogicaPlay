@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .section-head,
+  .btn-row {
+    display: none !important;
+  }
+
+  .content-area {
+    padding: 0;
+  }
+
+  .certificate {
+    border-width: 6px;
+    box-shadow: none;
+  }
+}

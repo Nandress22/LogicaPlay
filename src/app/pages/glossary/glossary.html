@@ -1,0 +1,71 @@
+@if (cargando()) {
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <span>Cargando el glosario...</span>
+  </div>
+} @else {
+  <div class="section-head">
+    <div>
+      <span class="pill blue">Pantalla 8</span>
+      <h1 class="mt-12">Glosario interactivo</h1>
+      <p class="muted mt-8">
+        Diccionario de conceptos de lógica de programación, TypeScript y Angular.
+      </p>
+    </div>
+    <span class="pill green">{{ filtrados().length }} conceptos</span>
+  </div>
+
+  <section class="game-card card-pad">
+    <div class="search-row">
+      <input
+        class="search-input"
+        type="search"
+        placeholder="Busca un término, definición o ejemplo..."
+        [value]="buscar()"
+        (input)="actualizarBusqueda($any($event.target).value)"
+      />
+      @if (buscar()) {
+        <button class="btn-game subtle sm" type="button" (click)="actualizarBusqueda('')">
+          Limpiar
+        </button>
+      }
+    </div>
+
+    <div class="chips-row">
+      @for (cat of categorias(); track cat) {
+        <button
+          type="button"
+          class="chip-select"
+          [class.selected]="categoria() === cat"
+          (click)="seleccionarCategoria(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (filtrados().length) {
+    <div class="glossary-grid">
+      @for (termino of filtrados(); track termino.id) {
+        <article class="glossary-card">
+          <div class="flex-between">
+            <h3>{{ termino.termino }}</h3>
+            <span class="pill gray">{{ termino.categoria }}</span>
+          </div>
+          <p class="mt-8">{{ termino.definicion }}</p>
+          @if (termino.ejemplo) {
+            <code>{{ termino.ejemplo }}</code>
+          }
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="game-card card-pad mt-24">
+      <div class="empty-state">
+        <span class="emoji"><app-icon name="magnifying-glass" /></span>
+        No encontramos conceptos con esa búsqueda.
+      </div>
+    </div>
+  }
+}

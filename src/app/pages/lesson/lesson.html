@@ -1,0 +1,289 @@
+@if (cargando()) {
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <span>Cargando la lección...</span>
+  </div>
+} @else if (pantalla(); as p) {
+  <div class="section-head">
+    <div>
+      <span class="pill"><app-icon [name]="p.modulo?.icono || 'puzzle-piece'" /> {{ p.modulo?.nombre }}</span>
+      <h1 class="mt-12">{{ p.titulo }}</h1>
+      <p class="muted mt-8">{{ p.subtitulo }}</p>
+    </div>
+    <div class="btn-row">
+      <span class="pill orange">Pantalla {{ p.numero }} de 30</span>
+      <span class="pill">+{{ p.xp }} XP</span>
+    </div>
+  </div>
+
+  @if (p.bloqueada) {
+    <section class="game-card card-pad">
+      <div class="empty-state">
+        <span class="emoji"><app-icon name="lock" /></span>
+        <h2>Este nivel está bloqueado</h2>
+        <p class="mt-8">{{ p.motivo }}</p>
+        <a class="btn-game mt-20" routerLink="/app/dashboard">Volver a mi ruta</a>
+      </div>
+    </section>
+  } @else {
+    <div class="lesson-layout">
+      <div class="lesson-main">
+        <section class="game-card card-pad theory-card">
+          <span class="pill blue">Teoría</span>
+          <h2 class="mt-12">{{ p.titulo }}</h2>
+
+          @if (p.contenido.objetivo) {
+            <p class="mt-12">
+              <strong><app-icon name="bullseye" /> Objetivo:</strong> {{ p.contenido.objetivo }}
+            </p>
+          }
+
+          @if (p.contenido.teoria) {
+            <p class="mt-12">{{ p.contenido.teoria }}</p>
+          }
+
+          @if (p.contenido.ejemplo) {
+            <div class="code-box">{{ p.contenido.ejemplo }}</div>
+          }
+
+          @if (p.contenido.tips?.length) {
+            <div class="tip-list">
+              @for (tip of p.contenido.tips; track $index) {
+                <div class="tip-item">
+                  <span><app-icon name="lightbulb" /></span>
+                  <span>{{ tip }}</span>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        @if (reto(); as r) {
+          <section class="game-card card-pad challenge-card">
+            <div class="challenge-head">
+              <div>
+                <span class="pill orange">Reto interactivo</span>
+                <h2 class="mt-8">{{ r.enunciado }}</h2>
+              </div>
+              <span class="pill">+{{ r.xp }} XP</span>
+            </div>
+
+            @switch (r.tipo) {
+              @case ('opcion_multiple') {
+                <div class="option-list">
+                  @for (opcion of opciones(); track $index) {
+                    <button
+                      type="button"
+                      class="option-btn"
+                      [class.selected]="!resultado() && seleccion() === $index"
+                      [class.correct]="!!resultado() && resultado()!.respuestaCorrecta === $index"
+                      [class.incorrect]="
+                        !!resultado() && seleccion() === $index && !resultado()!.correcta
+                      "
+                      [disabled]="!!resultado()"
+                      (click)="seleccionar($index)"
+                    >
+                      <span class="option-letter">{{ letra($index) }}</span>
+                      <span>{{ opcion }}</span>
+                    </button>
+                  }
+                </div>
+              }
+
+              @case ('completar') {
+                <div class="code-box">{{ textoConBlanco() }}</div>
+                <div class="chips-row">
+                  @for (opcion of opciones(); track $index) {
+                    <button
+                      type="button"
+                      class="chip-select"
+                      [class.selected]="!resultado() && seleccion() === $index"
+                      [class.correct]="!!resultado() && resultado()!.respuestaCorrecta === $index"
+                      [class.incorrect]="
+                        !!resultado() && seleccion() === $index && !resultado()!.correcta
+                      "
+                      [disabled]="!!resultado()"
+                      (click)="seleccionar($index)"
+                    >
+                      {{ opcion }}
+                    </button>
+                  }
+                </div>
+              }
+
+              @case ('ordenar') {
+                <p class="muted small mt-8">
+                  Haz clic en las piezas en el orden correcto. Haz clic en una pieza colocada
+                  para quitarla.
+                </p>
+                <div class="order-area">
+                  <div class="order-list">
+                    @if (!ordenSeleccionado().length) {
+                      <span class="muted small">Tu código aparecerá aquí...</span>
+                    }
+                    @for (indice of ordenSeleccionado(); track $index) {
+                      <button
+                        type="button"
+                        class="order-token in-list"
+                        [disabled]="!!resultado()"
+                        (click)="quitarToken($index)"
+                      >
+                        {{ opciones()[indice] }}
+                      </button>
+                    }
+                  </div>
+
+                  <div class="chips-row">
+                    @for (opcion of opciones(); track $index) {
+                      <button
+                        type="button"
+                        class="order-token"
+                        [class.used]="ordenSeleccionado().includes($index)"
+                        [disabled]="!!resultado()"
+                        (click)="agregarToken($index)"
+                      >
+                        {{ opcion }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+
+              @case ('emparejar') {
+                <p class="muted small mt-8">
+                  Selecciona la relación correcta para cada elemento de la izquierda.
+                </p>
+                <div class="match-list">
+                  @for (izquierda of opcionesEmparejar().izquierda; track $index) {
+                    <div class="match-row">
+                      <span>{{ izquierda }}</span>
+                      <select
+                        [value]="emparejado()[$index] ?? ''"
+                        [disabled]="!!resultado()"
+                        (change)="seleccionarPareja($index, $any($event.target).value)"
+                      >
+                        <option value="">Selecciona...</option>
+                        @for (derecha of opcionesEmparejar().derecha; track $index) {
+                          <option [value]="$index">{{ derecha }}</option>
+                        }
+                      </select>
+                    </div>
+                  }
+                </div>
+              }
+
+              @case ('codigo') {
+                <textarea
+                  class="search-input mt-12"
+                  rows="5"
+                  placeholder="Escribe tu respuesta..."
+                  [value]="codigoRespuesta()"
+                  [disabled]="!!resultado()"
+                  (input)="actualizarCodigo($any($event.target).value)"
+                ></textarea>
+              }
+            }
+
+            @if (resultado(); as res) {
+              <div class="feedback-box" [class.ok]="res.correcta" [class.bad]="!res.correcta">
+                <strong>
+                  <app-icon [name]="res.correcta ? 'circle-check' : 'circle-xmark'" />
+                  {{
+                    res.correcta
+                      ? '¡Correcto! Ganaste ' + res.xpGanado + ' XP'
+                      : 'Todavía no es correcto'
+                  }}
+                </strong>
+                {{ res.explicacion }}
+
+                @if (res.insigniasNuevas?.length) {
+                  <div class="chips-row mt-8">
+                    @for (insignia of res.insigniasNuevas; track insignia.id) {
+                      <span class="pill orange">
+                        <app-icon [name]="insignia.icono" /> {{ insignia.nombre }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="diag-footer">
+              <span class="muted small">
+                @if (!resultado()) {
+                  Selecciona tu respuesta y compruébala. No pierdes XP por intentarlo.
+                } @else if (resultado()!.correcta) {
+                  ¡Reto superado! Revisa tu recompensa y desbloquea el siguiente nivel.
+                } @else {
+                  Puedes intentarlo de nuevo las veces que necesites.
+                }
+              </span>
+
+              @if (!resultado()) {
+                <button class="btn-game" [disabled]="!puedeEnviar()" (click)="enviar()">
+                  {{ enviando() ? 'Comprobando...' : 'Comprobar respuesta' }}
+                </button>
+              } @else if (resultado()!.correcta) {
+                <button class="btn-game green" (click)="verRecompensa()">
+                  Ver mi recompensa
+                  <app-icon name="arrow-right" />
+                </button>
+              } @else {
+                <button class="btn-game" (click)="reintentar()">Reintentar</button>
+              }
+            </div>
+          </section>
+        }
+      </div>
+
+      <aside class="lesson-side">
+        <div class="side-card">
+          <h3><app-icon [name]="p.modulo?.icono || 'puzzle-piece'" /> {{ p.modulo?.nombre }}</h3>
+          <div class="side-list">
+            @for (item of moduloActual()?.pantallas ?? []; track item.numero) {
+              <a
+                class="side-item"
+                [class.done]="item.estado === 'completado'"
+                [class.active]="item.numero === numero()"
+                [routerLink]="['/app/leccion', item.numero]"
+              >
+                <span>
+                  <app-icon
+                    [name]="
+                      item.estado === 'completado'
+                        ? 'circle-check'
+                        : item.numero === numero()
+                          ? 'play'
+                          : 'circle'
+                    "
+                  />
+                </span>
+                <span>{{ item.numero }}. {{ item.titulo }}</span>
+              </a>
+            }
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h3>Recompensa</h3>
+          <div class="flex-between">
+            <span class="muted small">XP del reto</span>
+            <strong>+{{ p.xp }} XP</strong>
+          </div>
+          <div class="progress-track mt-12">
+            <div class="progress-fill" [style.width.%]="esCompletada() ? 100 : 0"></div>
+          </div>
+          <p class="small muted mt-8">
+            {{
+              esCompletada()
+                ? 'Ya completaste este reto. Puedes repasarlo cuando quieras.'
+                : 'Completa el reto para desbloquear el siguiente nivel.'
+            }}
+          </p>
+        </div>
+
+        <a class="btn-game ghost block" routerLink="/app/dashboard"><app-icon name="arrow-left" /> Volver al dashboard</a>
+      </aside>
+    </div>
+  }
+}

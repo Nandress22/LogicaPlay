@@ -1,0 +1,92 @@
+@if (cargando()) {
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <span>Cargando panel de administración...</span>
+  </div>
+} @else if (resumen(); as r) {
+  <div class="section-head">
+    <div>
+      <span class="pill dark">Administración</span>
+      <h1 class="mt-12">Panel del administrador</h1>
+      <p class="muted mt-8">Resumen general y gestión de roles de la plataforma.</p>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="users" /></div>
+      <div class="stat-value">{{ r.usuarios }}</div>
+      <div class="stat-label">Usuarios registrados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="graduation-cap" /></div>
+      <div class="stat-value">{{ r.estudiantes }}</div>
+      <div class="stat-label">Estudiantes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="circle-check" /></div>
+      <div class="stat-value">{{ r.pantallas_completadas }}</div>
+      <div class="stat-label">Pantallas completadas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="medal" /></div>
+      <div class="stat-value">{{ r.certificados }}</div>
+      <div class="stat-label">Certificados emitidos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="bolt" /></div>
+      <div class="stat-value">{{ r.xp_promedio }}</div>
+      <div class="stat-label">XP promedio</div>
+    </div>
+  </div>
+
+  <section class="game-card card-pad mt-24">
+    <div class="flex-between mb-16">
+      <h2>Usuarios</h2>
+      <span class="muted small">{{ usuarios().length }} registros</span>
+    </div>
+
+    <div style="overflow-x: auto">
+      <table class="table-simple">
+        <thead>
+          <tr>
+            <th>Estudiante</th>
+            <th>Correo</th>
+            <th>Nivel</th>
+            <th>XP</th>
+            <th>Racha</th>
+            <th>Completadas</th>
+            <th>Rol</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of usuarios(); track item.id) {
+            <tr>
+              <td>
+                <app-avatar [nombre]="item.nombre" [color]="item.avatar" size="sm" /> {{ item.nombre }}
+                @if (esYo(item.id)) {
+                  <span class="pill green">Tú</span>
+                }
+              </td>
+              <td>{{ item.correo }}</td>
+              <td>{{ item.diagnostico_nivel || '—' }}</td>
+              <td>{{ item.xp }}</td>
+              <td><app-icon name="fire" /> {{ item.racha }}</td>
+              <td>{{ item.pantallas_completadas }}</td>
+              <td>
+                <select
+                  [value]="item.rol"
+                  [disabled]="esYo(item.id)"
+                  (change)="cambiarRol(item, $any($event.target).value)"
+                >
+                  <option value="estudiante">estudiante</option>
+                  <option value="admin">admin</option>
+                </select>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

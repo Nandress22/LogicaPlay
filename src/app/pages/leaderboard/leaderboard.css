@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.podium-item app-avatar {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 10px;
+}

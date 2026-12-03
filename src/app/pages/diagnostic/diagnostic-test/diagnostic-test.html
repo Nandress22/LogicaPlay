@@ -1,0 +1,86 @@
+<div class="diag-wrap">
+  <header class="diag-topbar">
+    <a routerLink="/" class="diag-brand">
+      <span class="brand-mark"><app-icon name="brain" /></span>
+      <span>LógicaPlay</span>
+    </a>
+    <div class="test-progress">
+      <span class="pill">Pregunta {{ numero() }} de {{ total() }}</span>
+      <div class="progress-track test-progress-bar">
+        <div class="progress-fill" [style.width.%]="progreso()"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="diag-content">
+    @if (cargando()) {
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <span>Preparando tu siguiente pregunta adaptativa...</span>
+      </div>
+    } @else if (pregunta(); as p) {
+      <section class="question-card">
+        <div class="question-meta">
+          <span class="pill blue">Módulo {{ p.modulo }} · {{ moduloNombre(p.modulo) }}</span>
+          <span class="pill gray"><app-icon name="robot" /> Dificultad adaptativa</span>
+        </div>
+
+        <h2>{{ p.enunciado }}</h2>
+
+        <div class="option-list">
+          @for (opcion of p.opciones; track $index) {
+            <button
+              type="button"
+              class="option-btn"
+              [class.selected]="!respuesta() && seleccion() === $index"
+              [class.correct]="!!respuesta() && respuesta()!.respuestaCorrecta === $index"
+              [class.incorrect]="
+                !!respuesta() && seleccion() === $index && !respuesta()!.correcta
+              "
+              [disabled]="!!respuesta()"
+              (click)="seleccionar($index)"
+            >
+              <span class="option-letter">{{ letra($index) }}</span>
+              <span>{{ opcion }}</span>
+            </button>
+          }
+        </div>
+
+        @if (respuesta(); as r) {
+          <div class="feedback-box" [class.ok]="r.correcta" [class.bad]="!r.correcta">
+            <strong>
+              <app-icon [name]="r.correcta ? 'circle-check' : 'circle-xmark'" />
+              {{ r.correcta ? '¡Correcto!' : 'Casi lo logras' }}
+            </strong>
+            {{ r.explicacion }}
+          </div>
+        }
+
+        <div class="diag-footer">
+          <span class="muted small">
+            @if (!respuesta()) {
+              Selecciona una opción y confirma tu respuesta.
+            } @else {
+              Respuesta registrada. El motor ya ajustó tu siguiente reto.
+            }
+          </span>
+
+          @if (!respuesta()) {
+            <button
+              class="btn-game"
+              [disabled]="seleccion() === null || enviando()"
+              (click)="responder()"
+            >
+              {{ enviando() ? 'Guardando...' : 'Responder' }}
+            </button>
+          } @else {
+            <button class="btn-game green" (click)="continuar()">
+              {{ respuesta()!.finalizado ? 'Ver mis resultados' : 'Siguiente pregunta' }}
+              <app-icon name="arrow-right" />
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </main>
+</div>

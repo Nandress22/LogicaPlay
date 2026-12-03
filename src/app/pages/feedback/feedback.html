@@ -1,0 +1,52 @@
+@if (resultado(); as res) {
+  <section class="game-card feedback-hero">
+    <span class="feedback-emoji">
+      <app-icon [name]="res.correcta ? 'champagne-glasses' : 'dumbbell'" />
+    </span>
+    <h1>{{ res.correcta ? '¡Excelente trabajo!' : '¡Casi lo logras!' }}</h1>
+    <p>{{ res.explicacion }}</p>
+
+    @if (res.correcta) {
+      <div class="xp-earned"><app-icon name="bolt" /> +{{ res.xpGanado }} XP ganados</div>
+    }
+
+    @if (res.insigniasNuevas?.length) {
+      <div class="chips-row mt-20" style="justify-content: center">
+        @for (insignia of res.insigniasNuevas; track insignia.id) {
+          <span class="pill orange">
+            <app-icon [name]="insignia.icono" /> Nueva insignia: {{ insignia.nombre }}
+          </span>
+        }
+      </div>
+    }
+
+    <div class="btn-row mt-32" style="justify-content: center">
+      @if (res.correcta) {
+        <a class="btn-game green lg" [routerLink]="rutaVictoria()"><app-icon name="trophy" /> Ver mi victoria</a>
+        <a class="btn-game ghost lg" [routerLink]="rutaSiguiente()">
+          Siguiente lección
+          <app-icon name="arrow-right" />
+        </a>
+      } @else {
+        <a class="btn-game lg" [routerLink]="rutaReintentar()"><app-icon name="rotate" /> Reintentar el reto</a>
+        <a class="btn-game ghost lg" routerLink="/app/dashboard">Volver al dashboard</a>
+      }
+    </div>
+
+    <p class="small muted mt-20">
+      Pantalla 28 · Retroalimentación inmediata del reto
+      @if (numero()) {
+        <span> · Pantalla {{ numero() }}</span>
+      }
+    </p>
+  </section>
+} @else {
+  <section class="game-card card-pad">
+    <div class="empty-state">
+      <span class="emoji"><app-icon name="comment" /></span>
+      <h2>Aún no hay retroalimentación</h2>
+      <p class="mt-8">Resuelve un reto para ver aquí tu explicación y tu recompensa.</p>
+      <a class="btn-game mt-20" routerLink="/app/dashboard">Ir a mi ruta</a>
+    </div>
+  </section>
+}

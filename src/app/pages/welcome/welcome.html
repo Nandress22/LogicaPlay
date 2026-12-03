@@ -1,0 +1,167 @@
+<div class="landing">
+  <header class="landing-nav">
+    <a routerLink="/" class="brand-link">
+      <span class="brand-mark"><app-icon name="brain" /></span>
+      <span>LógicaPlay</span>
+    </a>
+
+    <nav class="landing-links">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#pantallas">30 pantallas</a>
+    </nav>
+
+    <div class="landing-actions">
+      @if (autenticado()) {
+        <a
+          class="btn-game sm"
+          [routerLink]="usuario()?.diagnostico_nivel ? '/app/dashboard' : '/diagnostico'"
+        >
+          Continuar aprendiendo
+        </a>
+      } @else {
+        <a class="btn-game ghost sm" routerLink="/login">Iniciar sesión</a>
+        <a class="btn-game sm" routerLink="/login">Crear cuenta</a>
+      }
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero">
+      <span class="hero-badge"><app-icon name="wand-magic-sparkles" /> Plataforma gamificada + IA adaptativa</span>
+      <h1>Aprende <span>lógica de programación</span> jugando</h1>
+      <p>
+        Un test diagnóstico adaptativo detecta tu nivel real y personaliza una ruta de 30
+        pantallas interactivas. Gana XP, mantén tu racha, desbloquea insignias y obtén tu
+        certificado.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn-game orange lg" routerLink="/login">
+          <app-icon name="rocket" /> Comenzar ahora
+        </a>
+        <a class="btn-game ghost lg" href="#como-funciona">Ver cómo funciona</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span>pantallas interactivas</span>
+        </div>
+        <div class="hero-stat">
+          <strong>4</strong>
+          <span>módulos de aprendizaje</span>
+        </div>
+        <div class="hero-stat">
+          <strong>10</strong>
+          <span>preguntas adaptativas</span>
+        </div>
+        <div class="hero-stat">
+          <strong>100%</strong>
+          <span>práctico</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="pill">Cómo funciona</span>
+          <h1 class="mt-12">Tu ruta personalizada en 3 pasos</h1>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon"><app-icon name="brain" /></div>
+          <h3>1. Diagnóstico adaptativo</h3>
+          <p>
+            evaluación para guiar tu camino
+          </p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon"><app-icon name="gamepad" /></div>
+          <h3>2. Aprende jugando</h3>
+          <p>
+            Resuelve retos de arrastrar, completar, ordenar y emparejar. Cada acierto te da XP,
+            insignias y desbloquea el siguiente nivel.
+          </p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon"><app-icon name="graduation-cap" /></div>
+          <h3>3. Certifica tu progreso</h3>
+          <p>
+            Al completar los 4 módulos, presenta la evaluación final y obtén un certificado
+            interno verificable con código único.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="modulos" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="pill green">Contenido</span>
+          <h1 class="mt-12">4 módulos, 18 desafíos de código</h1>
+        </div>
+        <p class="muted">Desde variables hasta componentes de Angular.</p>
+      </div>
+
+      <div class="module-grid">
+        @for (modulo of modulos; track modulo.nombre) {
+          <article class="module-card">
+            <div class="module-top">
+              <div class="module-icon" [style.background]="modulo.color + '18'">
+                <app-icon [name]="modulo.icono" />
+              </div>
+              <div>
+                <span class="pill gray">{{ modulo.nombre }}</span>
+                <h3 class="mt-8">{{ modulo.titulo }}</h3>
+              </div>
+            </div>
+            <p class="muted small">{{ modulo.descripcion }}</p>
+            <span class="pill" [style.color]="modulo.color" [style.background]="modulo.color + '14'">
+              {{ modulo.pantallas }}
+            </span>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section id="pantallas" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="pill orange">Alcance</span>
+          <h1 class="mt-12"> 30 retos, 1 certificado, te atreves?  </h1>
+        </div>
+      </div>
+
+      <div class="timeline">
+        @for (bloque of bloques; track bloque.rango) {
+          <article class="timeline-item">
+            <div class="timeline-icon"><app-icon [name]="bloque.icono" /></div>
+            <div class="timeline-body">
+              <span class="pill dark">Pantallas {{ bloque.rango }}</span>
+              <h3>{{ bloque.titulo }}</h3>
+              <p class="muted">{{ bloque.detalle }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div>
+        <h1>¿Listo para descubrir tu nivel?</h1>
+        <p>El diagnóstico toma menos de 8 minutos y no hay penalización por equivocarse.</p>
+      </div>
+      <a class="btn-game orange lg" routerLink="/login">Crear mi cuenta gratis</a>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="page-wrap footer-inner">
+      <span><app-icon name="brain" /> LógicaPlay · Plataforma web gamificada con IA adaptativa</span>
+      <span class="muted">Proyecto de Integración Curricular · Desarrollo de Software</span>
+    </div>
+  </footer>
+</div>

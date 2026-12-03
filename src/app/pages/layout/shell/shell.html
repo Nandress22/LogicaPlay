@@ -1,0 +1,112 @@
+<div class="shell">
+  @if (menuAbierto()) {
+    <div class="sidebar-overlay" (click)="cerrarMenu()"></div>
+  }
+
+  <aside class="sidebar" [class.open]="menuAbierto()">
+    <a routerLink="/app/dashboard" class="sidebar-brand" (click)="cerrarMenu()">
+      <span class="brand-mark"><app-icon name="brain" /></span>
+      <span>LógicaPlay</span>
+    </a>
+
+    <span class="sidebar-label">Aprender</span>
+
+    <a
+      routerLink="/app/dashboard"
+      routerLinkActive="active"
+      class="nav-link"
+      (click)="cerrarMenu()"
+    >
+      <span class="nav-ico"><app-icon name="house" /></span>
+      <span>Dashboard</span>
+    </a>
+
+    <a routerLink="/app/glosario" routerLinkActive="active" class="nav-link" (click)="cerrarMenu()">
+      <span class="nav-ico"><app-icon name="book" /></span>
+      <span>Glosario</span>
+    </a>
+
+    <a
+      routerLink="/app/clasificacion"
+      routerLinkActive="active"
+      class="nav-link"
+      (click)="cerrarMenu()"
+    >
+      <span class="nav-ico"><app-icon name="trophy" /></span>
+      <span>Clasificación</span>
+    </a>
+
+    <a
+      routerLink="/app/evaluacion-final"
+      routerLinkActive="active"
+      class="nav-link"
+      (click)="cerrarMenu()"
+    >
+      <span class="nav-ico"><app-icon name="graduation-cap" /></span>
+      <span>Evaluación final</span>
+    </a>
+
+    <span class="sidebar-label">Mi cuenta</span>
+
+    <a routerLink="/app/perfil" routerLinkActive="active" class="nav-link" (click)="cerrarMenu()">
+      <span class="nav-ico"><app-icon name="user" /></span>
+      <span>Mi perfil</span>
+    </a>
+
+    @if (esAdmin()) {
+      <a routerLink="/app/admin" routerLinkActive="active" class="nav-link" (click)="cerrarMenu()">
+        <span class="nav-ico"><app-icon name="shield-halved" /></span>
+        <span>Administración</span>
+      </a>
+    }
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <app-avatar [nombre]="usuario()?.nombre || ''" [color]="usuario()?.avatar || ''" /> 
+        <div class="sidebar-user-info">
+          <strong>{{ usuario()?.nombre }}</strong>
+          <span>Nivel {{ usuario()?.nivel }} · {{ usuario()?.xp }} XP</span>
+        </div>
+      </div>
+
+      <div class="progress-label">
+        <span>Nivel {{ usuario()?.nivel }}</span>
+        <span>{{ usuario()?.xp }}/{{ xpSiguienteNivel() }} XP</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="progresoNivel()"></div>
+      </div>
+
+      <button class="btn-game subtle sm block mt-16" type="button" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button
+        class="mobile-menu-btn"
+        type="button"
+        (click)="toggleMenu()"
+        aria-label="Abrir menú"
+      >
+        <app-icon name="bars" />
+      </button>
+      <span class="topbar-title">LógicaPlay</span>
+      <span class="topbar-spacer"></span>
+      <span class="xp-pill"><app-icon name="bolt" /> {{ usuario()?.xp }} XP</span>
+      <a routerLink="/app/perfil" aria-label="Ir a mi perfil">
+        <app-avatar
+          [nombre]="usuario()?.nombre || ''"
+          [color]="usuario()?.avatar || ''"
+          size="sm"
+        />
+      </a>
+    </header>
+
+    <main class="content-area">
+      <router-outlet />
+    </main>
+  </div>
+</div>

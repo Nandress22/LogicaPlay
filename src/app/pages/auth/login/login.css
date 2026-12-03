@@ -1,0 +1,27 @@
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.auth-brand:hover {
+  text-decoration: none;
+}
+
+.auth-quote {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  border-left: 3px solid rgba(255, 255, 255, 0.4);
+  padding-left: 14px;
+  max-width: 360px;
+}
+
+.auth-side .brand-mark {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}

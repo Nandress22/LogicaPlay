@@ -1,0 +1,177 @@
+@if (cargando()) {
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <span>Preparando la evaluación final...</span>
+  </div>
+} @else if (aprobado() && certificado(); as cert) {
+  <div class="section-head">
+    <div>
+      <span class="pill green"><app-icon name="graduation-cap" /> Certificado obtenido</span>
+      <h1 class="mt-12">¡Felicidades, {{ usuario()?.nombre }}!</h1>
+      <p class="muted mt-8">Aprobaste la evaluación final de LógicaPlay.</p>
+    </div>
+    <a class="btn-game ghost" routerLink="/app/dashboard"><app-icon name="arrow-left" /> Volver al dashboard</a>
+  </div>
+
+  <section class="certificate" id="certificado">
+    <span class="pill dark">LógicaPlay · Certificado interno</span>
+    <h1 class="mt-20">Certificado de finalización</h1>
+    <p class="muted mt-12">Se otorga el presente certificado a</p>
+    <div class="cert-name">{{ usuario()?.nombre }}</div>
+    <p class="muted">
+      por completar la ruta gamificada de lógica de programación básica y aprobar la
+      evaluación final con un puntaje de <strong>{{ +cert.puntaje }}%</strong>.
+    </p>
+    <div class="cert-code">Código: {{ cert.codigo }}</div>
+    <p class="small muted mt-16">
+      Emitido el {{ cert.emitido_en | date: 'dd/MM/yyyy' }} · Verificable en
+      <a [routerLink]="['/verificar', cert.codigo]">/verificar/{{ cert.codigo }}</a>
+    </p>
+  </section>
+
+  <div class="btn-row mt-24" style="justify-content: center">
+    <button class="btn-game green" type="button" (click)="imprimir()"><app-icon name="print" /> Imprimir certificado</button>
+    <a class="btn-game ghost" routerLink="/app/dashboard">Volver al dashboard</a>
+    <a class="btn-game ghost" [routerLink]="['/verificar', cert.codigo]">
+      Verificar certificado
+    </a>
+  </div>
+} @else if (resultado(); as res) {
+  <section class="game-card card-pad">
+    <div class="feedback-hero">
+      <span class="feedback-emoji">
+        <app-icon [name]="res.aprobado ? 'graduation-cap' : 'dumbbell'" />
+      </span>
+      <h1>{{ res.aprobado ? '¡Aprobaste!' : 'Casi lo logras' }}</h1>
+      <p>
+        Obtuviste <strong>{{ res.puntaje }}%</strong> ({{ res.correctas }}/{{ res.total }}
+        respuestas correctas).
+        {{ res.mensaje || '' }}
+      </p>
+
+      <div class="btn-row mt-24" style="justify-content: center">
+        @if (res.aprobado) {
+          <a class="btn-game green" routerLink="/app/evaluacion-final">Ver mi certificado</a>
+        } @else {
+          <button class="btn-game" type="button" (click)="reiniciar()"><app-icon name="rotate" /> Intentar de nuevo</button>
+        }
+        <a class="btn-game ghost" routerLink="/app/dashboard">Volver al dashboard</a>
+      </div>
+    </div>
+  </section>
+} @else if (preguntas().length) {
+  <div class="section-head">
+    <div>
+      <span class="pill dark">Pantalla 30</span>
+      <h1 class="mt-12">Evaluación final</h1>
+      <p class="muted mt-8">
+        10 preguntas · Necesitas 70% para obtener el certificado interno.
+      </p>
+    </div>
+    <span class="pill green">{{ respondidas() }}/{{ preguntas().length }} respondidas</span>
+  </div>
+
+  <div class="progress-track mb-20">
+    <div
+      class="progress-fill"
+      [style.width.%]="(respondidas() / preguntas().length) * 100"
+    ></div>
+  </div>
+
+  <div class="two-col">
+    <section class="question-card">
+      @if (preguntaActual(); as pregunta) {
+        <div class="question-meta">
+          <span class="pill blue">
+            Pregunta {{ indice() + 1 }} · {{ moduloNombre(pregunta.modulo) }}
+          </span>
+          <span class="pill gray">Selección múltiple</span>
+        </div>
+
+        <h2>{{ pregunta.enunciado }}</h2>
+
+        <div class="option-list">
+          @for (opcion of pregunta.opciones; track $index) {
+            <button
+              type="button"
+              class="option-btn"
+              [class.selected]="estaSeleccionada($index)"
+              (click)="seleccionar($index)"
+            >
+              <span class="option-letter">{{ letra($index) }}</span>
+              <span>{{ opcion }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="diag-footer">
+          <button class="btn-game subtle sm" type="button" (click)="anterior()" [disabled]="indice() === 0">
+            <app-icon name="arrow-left" /> Anterior
+          </button>
+          <div class="btn-row">
+            <button
+              class="btn-game subtle sm"
+              type="button"
+              (click)="siguiente()"
+              [disabled]="indice() === preguntas().length - 1"
+            >
+              Siguiente
+              <app-icon name="arrow-right" />
+            </button>
+            <button
+              class="btn-game green"
+              type="button"
+              [disabled]="!puedeEnviar() || enviando()"
+              (click)="enviar()"
+            >
+              {{ enviando() ? 'Enviando...' : 'Finalizar evaluación' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="exam-nav">
+          @for (item of preguntas(); track item.id) {
+            <button
+              type="button"
+              class="exam-dot"
+              [class.answered]="responderPregunta(item)"
+              [class.current]="indice() === $index"
+              (click)="irA($index)"
+            >
+              {{ $index + 1 }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <aside class="lesson-side">
+      <div class="side-card">
+        <h3><app-icon name="clipboard-list" /> Instrucciones</h3>
+        <div class="tip-list">
+          <div class="tip-item"><span>1</span><span>Responde las 10 preguntas.</span></div>
+          <div class="tip-item"><span>2</span><span>Puedes navegar entre preguntas.</span></div>
+          <div class="tip-item"><span>3</span><span>Necesitas 70% para aprobar.</span></div>
+          <div class="tip-item"><span>4</span><span>Si apruebas, tu certificado se genera al instante.</span></div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>Progreso</h3>
+        <div class="progress-label">
+          <span>Respondidas</span>
+          <span>{{ respondidas() }}/{{ preguntas().length }}</span>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill green"
+            [style.width.%]="(respondidas() / preguntas().length) * 100"
+          ></div>
+        </div>
+        <p class="small muted mt-12">
+          Completa todas las preguntas para habilitar el botón de finalizar.
+        </p>
+      </div>
+    </aside>
+  </div>
+}

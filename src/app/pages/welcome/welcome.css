@@ -1,0 +1,143 @@
+.landing {
+  min-height: 100vh;
+}
+
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px clamp(16px, 4vw, 42px);
+  background: rgba(244, 246, 255, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(231, 233, 245, 0.8);
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand-link:hover {
+  text-decoration: none;
+}
+
+.landing-links {
+  display: flex;
+  gap: 22px;
+  margin-left: 16px;
+}
+
+.landing-links a {
+  color: #4b5069;
+  font-weight: 800;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.landing-links a:hover {
+  color: var(--brand);
+}
+
+.landing-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.section-block {
+  margin-top: 64px;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  font-size: 1.3rem;
+  flex: 0 0 auto;
+}
+
+.timeline-body h3 {
+  font-size: 0.95rem;
+  font-weight: 900;
+  margin: 9px 0 5px;
+}
+
+.timeline-body p {
+  font-size: 0.82rem;
+}
+
+.cta-band {
+  margin: 70px 0 40px;
+  padding: clamp(26px, 4vw, 44px);
+  border-radius: 28px;
+  background: linear-gradient(135deg, #1f2340, #343a6b);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 24px 50px rgba(31, 35, 64, 0.25);
+}
+
+.cta-band h1 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 900;
+}
+
+.cta-band p {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.9rem;
+}
+
+.landing-footer {
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+  background: #fff;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+@media (max-width: 820px) {
+  .landing-links {
+    display: none;
+  }
+}

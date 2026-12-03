@@ -1,0 +1,33 @@
+.diag-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.diag-brand:hover {
+  text-decoration: none;
+}
+
+.result-stats {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.result-stats strong {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--brand-dark);
+}
+
+.result-stats span {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--muted);
+}

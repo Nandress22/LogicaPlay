@@ -1,0 +1,192 @@
+<div class="auth-page">
+  <aside class="auth-side">
+    <div>
+      <a routerLink="/" class="auth-brand">
+        <span class="brand-mark"><app-icon name="brain" /></span>
+        <span>LógicaPlay</span>
+      </a>
+
+      <h1>Aprende lógica. Juega. Certifícate.</h1>
+      <p>
+        Diagnóstico adaptativo, 30 pantallas interactivas y una ruta personalizada según tu
+        nivel real de programación.
+      </p>
+
+      <div class="auth-side-list">
+        <div class="auth-side-item">
+          <span><app-icon name="brain" /></span>
+          <span>Test diagnóstico con IA adaptativa</span>
+        </div>
+        <div class="auth-side-item">
+          <span><app-icon name="gamepad" /></span>
+          <span>18 desafíos de código gamificados</span>
+        </div>
+        <div class="auth-side-item">
+          <span><app-icon name="trophy" /></span>
+          <span>XP, rachas, insignias y ranking</span>
+        </div>
+        <div class="auth-side-item">
+          <span><app-icon name="graduation-cap" /></span>
+          <span>Certificado interno verificable</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="auth-quote">
+      “La mejor forma de aprender lógica es practicando un reto a la vez.”
+    </p>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <span class="pill">{{ modo() === 'login' ? 'Bienvenido de nuevo' : 'Nuevo estudiante' }}</span>
+      <h1 class="mt-12">
+        {{ modo() === 'login' ? 'Inicia sesión' : 'Crea tu cuenta' }}
+      </h1>
+      <p class="muted small mt-8">
+        {{
+          modo() === 'login'
+            ? 'Continúa tu ruta de aprendizaje donde la dejaste.'
+            : 'Regístrate para guardar tu progreso y obtener tu certificado.'
+        }}
+      </p>
+
+      <div class="auth-tabs">
+        <button
+          type="button"
+          class="auth-tab"
+          [class.active]="modo() === 'login'"
+          (click)="cambiarModo('login')"
+        >
+          Iniciar sesión
+        </button>
+        <button
+          type="button"
+          class="auth-tab"
+          [class.active]="modo() === 'registro'"
+          (click)="cambiarModo('registro')"
+        >
+          Crear cuenta
+        </button>
+      </div>
+
+      @if (modo() === 'login') {
+        <form [formGroup]="loginForm" (ngSubmit)="login()" class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Correo electrónico</mat-label>
+            <input matInput type="email" formControlName="correo" autocomplete="email" />
+            @if (loginForm.controls.correo.invalid && loginForm.controls.correo.touched) {
+              <mat-error>Ingresa un correo válido</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="contrasena"
+              autocomplete="current-password"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="hidePassword.set(!hidePassword())"
+              [attr.aria-label]="'Mostrar u ocultar contraseña'"
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (
+              loginForm.controls.contrasena.invalid && loginForm.controls.contrasena.touched
+            ) {
+              <mat-error>La contraseña debe tener al menos 6 caracteres</mat-error>
+            }
+          </mat-form-field>
+
+          <button class="btn-game block mt-8" type="submit" [disabled]="cargando()">
+            {{ cargando() ? 'Ingresando...' : 'Entrar a mi ruta' }}
+          </button>
+        </form>
+
+        <div class="demo-box">
+          <strong>Cuenta de demostración</strong><br />
+          Correo: <strong>demo@logicaplay.com</strong><br />
+          Contraseña: <strong>Demo1234</strong>
+          <div class="mt-8">
+            <button type="button" class="btn-game subtle sm" (click)="usarDemo()">
+              Usar cuenta demo
+            </button>
+          </div>
+        </div>
+      } @else {
+        <form [formGroup]="registroForm" (ngSubmit)="registro()" class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre completo</mat-label>
+            <input matInput formControlName="nombre" autocomplete="name" />
+            @if (registroForm.controls.nombre.invalid && registroForm.controls.nombre.touched) {
+              <mat-error>El nombre es obligatorio</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Correo electrónico</mat-label>
+            <input matInput type="email" formControlName="correo" autocomplete="email" />
+            @if (registroForm.controls.correo.invalid && registroForm.controls.correo.touched) {
+              <mat-error>Ingresa un correo válido</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="contrasena"
+              autocomplete="new-password"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="hidePassword.set(!hidePassword())"
+              [attr.aria-label]="'Mostrar u ocultar contraseña'"
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (
+              registroForm.controls.contrasena.invalid &&
+              registroForm.controls.contrasena.touched
+            ) {
+              <mat-error>Mínimo 6 caracteres</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Confirmar contraseña</mat-label>
+            <input
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="confirmar"
+              autocomplete="new-password"
+            />
+            @if (
+              registroForm.controls.confirmar.invalid &&
+              registroForm.controls.confirmar.touched
+            ) {
+              <mat-error>Confirma tu contraseña</mat-error>
+            }
+          </mat-form-field>
+
+          <button class="btn-game block mt-8" type="submit" [disabled]="cargando()">
+            {{ cargando() ? 'Creando cuenta...' : 'Crear mi cuenta' }}
+          </button>
+        </form>
+      }
+
+      <p class="text-center small muted mt-20">
+        <a routerLink="/"><app-icon name="arrow-left" /> Volver al inicio</a>
+      </p>
+    </div>
+  </main>
+</div>

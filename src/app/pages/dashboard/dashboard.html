@@ -1,0 +1,240 @@
+@if (cargando()) {
+  <div class="spinner-wrap">
+    <div class="spinner"></div>
+    <span>Cargando tu ruta de aprendizaje...</span>
+  </div>
+} @else if (datos(); as d) {
+  <div class="section-head">
+    <div>
+      <span class="pill">Mi dashboard</span>
+      <h1 class="mt-12">{{ saludo() }}, {{ d.usuario.nombre }} <app-icon name="hand" /></h1>
+      <p class="muted mt-8">
+        @if (d.siguiente) {
+          Tu siguiente reto es <strong>{{ d.siguiente.titulo }}</strong>. ¡Mantén el ritmo!
+        } @else {
+          Completaste toda la ruta. Es momento de tu evaluación final.
+        }
+      </p>
+    </div>
+    <a class="btn-game ghost" routerLink="/app/perfil"><app-icon name="user" /> Mi perfil</a>
+  </div>
+
+  <div class="dash-hero">
+    <section class="dash-welcome">
+      <span class="hero-badge"><app-icon name="bolt" /> Nivel {{ d.usuario.nivel }} · {{ d.usuario.xp }} XP</span>
+      <h1>Tu progreso va creciendo</h1>
+      <p>
+        Has completado {{ d.stats.lecciones_completadas }} de {{ d.stats.total_lecciones }}
+        desafíos. Te faltan
+        {{ d.stats.total_lecciones - d.stats.lecciones_completadas }} para el certificado.
+      </p>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="d.stats.porcentaje"></div>
+      </div>
+      <div class="progress-label">
+        <span>{{ d.stats.porcentaje }}% de la ruta</span>
+        <span>{{ d.stats.lecciones_completadas }}/{{ d.stats.total_lecciones }} retos</span>
+      </div>
+      <div class="btn-row mt-20">
+        <a class="btn-game orange" [routerLink]="rutaSiguiente()">
+          {{ d.siguiente ? 'Continuar aprendiendo' : 'Ir a la evaluación final' }}
+        </a>
+        <a class="btn-game ghost" routerLink="/app/glosario">Repasar glosario</a>
+      </div>
+    </section>
+
+    <aside class="streak-card">
+      <div>
+        <span class="streak-flame"><app-icon name="fire" /></span>
+        <h3 class="mt-12">Racha actual</h3>
+        <p class="muted small mt-8">Practica cada día para no perderla.</p>
+      </div>
+      <div>
+        <strong>{{ d.usuario.racha }}</strong>
+        <span class="muted small">días seguidos</span>
+      </div>
+      <div class="soft-card">
+        <span class="small muted">Posición en el ranking</span>
+        <strong class="block mt-8" style="font-size: 1.5rem">#{{ d.stats.posicion }}</strong>
+      </div>
+    </aside>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="bolt" /></div>
+      <div class="stat-value">{{ d.usuario.xp }}</div>
+      <div class="stat-label">XP acumulada</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="medal" /></div>
+      <div class="stat-value">{{ d.stats.insignias }}</div>
+      <div class="stat-label">Insignias ganadas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="bullseye" /></div>
+      <div class="stat-value">{{ d.stats.lecciones_completadas }}/18</div>
+      <div class="stat-label">Retos completados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><app-icon name="fire" /></div>
+      <div class="stat-value">{{ d.usuario.racha }}</div>
+      <div class="stat-label">Días de racha</div>
+    </div>
+  </div>
+
+  @if (d.siguiente) {
+    <section class="continue-card mt-24">
+      <div>
+        <span class="pill orange">Siguiente reto</span>
+        <h3 class="mt-8">{{ d.siguiente.titulo }}</h3>
+        <p>{{ d.siguiente.subtitulo }} · +{{ d.siguiente.xp }} XP</p>
+      </div>
+      <a class="btn-game orange" [routerLink]="['/app/leccion', d.siguiente.numero]">
+        Empezar ahora
+        <app-icon name="arrow-right" />
+      </a>
+    </section>
+  }
+
+  <section id="ruta" class="mt-32">
+    <div class="section-head">
+      <div>
+        <span class="pill green">Ruta de aprendizaje</span>
+        <h2 class="mt-12">Tus 4 módulos</h2>
+      </div>
+      <span class="muted small">Los niveles se desbloquean en orden.</span>
+    </div>
+
+    <div class="module-grid">
+      @for (modulo of modulos(); track modulo.id) {
+        <article class="module-card">
+          <div class="module-top">
+            <div class="module-icon" [style.background]="modulo.color + '18'">
+              <app-icon [name]="modulo.icono" />
+            </div>
+            <div>
+              <h3>{{ modulo.nombre }}</h3>
+              <span class="muted">
+                {{ completadasModulo(modulo) }}/{{ modulo.pantallas.length }} completadas
+              </span>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              [style.background]="modulo.color"
+              [style.width.%]="porcentajeModulo(modulo)"
+            ></div>
+          </div>
+
+          <div class="lesson-path">
+            @for (pantalla of modulo.pantallas; track pantalla.numero) {
+              <a
+                class="lesson-node"
+                [class.completed]="estadoNodo(pantalla) === 'completed'"
+                [class.current]="estadoNodo(pantalla) === 'current'"
+                [class.locked]="estadoNodo(pantalla) === 'locked'"
+                [routerLink]="['/app/leccion', pantalla.numero]"
+              >
+                <span class="lesson-node-icon"><app-icon [name]="iconoNodo(pantalla)" /></span>
+                <div class="lesson-node-info">
+                  <strong>{{ pantalla.titulo }}</strong>
+                  <span>Pantalla {{ pantalla.numero }} · +{{ pantalla.xp }} XP</span>
+                </div>
+                <span class="small muted">{{ pantalla.estado === 'completado' ? '100%' : '' }}</span>
+              </a>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <div class="two-col mt-32">
+    <section class="game-card card-pad">
+      <div class="flex-between mb-16">
+        <div>
+          <span class="pill blue">Actividad</span>
+          <h2 class="mt-8">Tus últimos 7 días</h2>
+        </div>
+        <span class="muted small">XP ganada por día</span>
+      </div>
+
+      <div class="activity-bars">
+        @for (dia of d.actividad; track dia.fecha) {
+          <div class="activity-bar-wrap">
+            <div
+              class="activity-bar"
+              [style.height.%]="alturaBarra(dia.xp)"
+              [title]="dia.xp + ' XP'"
+            ></div>
+            <span>{{ diaSemana(dia.fecha) }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="game-card card-pad">
+      <div class="flex-between mb-16">
+        <div>
+          <span class="pill orange">Logros</span>
+          <h2 class="mt-8">Tus insignias</h2>
+        </div>
+        <a class="small" routerLink="/app/perfil">Ver todas</a>
+      </div>
+
+      @if (insigniasObtenidas().length) {
+        <div class="badge-grid">
+          @for (insignia of insigniasObtenidas(); track insignia.id) {
+            <div class="badge-card">
+              <div class="badge-ico"><app-icon [name]="insignia.icono" /></div>
+              <strong>{{ insignia.nombre }}</strong>
+              <span>{{ insignia.descripcion }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span class="emoji"><app-icon name="medal" /></span>
+          Completa tu primer reto para ganar tu primera insignia.
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="game-card card-pad mt-32">
+    <div class="flex-between">
+      <div>
+        <span class="pill dark">Pantalla 30</span>
+        <h2 class="mt-12">Evaluación final y certificado</h2>
+        <p class="muted mt-8">
+          Necesitas completar los 18 retos y aprobar con 70% para obtener tu certificado
+          interno verificable.
+        </p>
+      </div>
+      <div class="text-center">
+        @if (d.stats.certificado) {
+          <span class="pill green"><app-icon name="graduation-cap" /> Certificado obtenido</span>
+          <div class="mt-12">
+            <a class="btn-game green" routerLink="/app/evaluacion-final">Ver mi certificado</a>
+          </div>
+        } @else {
+          <span class="pill" [class.green]="puedePresentarFinal()" [class.gray]="!puedePresentarFinal()">
+            {{ d.stats.lecciones_completadas }}/18 retos
+          </span>
+          <div class="mt-12">
+            <a
+              class="btn-game"
+              [class.ghost]="!puedePresentarFinal()"
+              routerLink="/app/evaluacion-final"
+            >
+              {{ puedePresentarFinal() ? 'Presentar evaluación' : 'Ver requisitos' }}
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}

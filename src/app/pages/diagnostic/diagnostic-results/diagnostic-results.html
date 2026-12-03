@@ -1,0 +1,99 @@
+<div class="diag-wrap">
+  <header class="diag-topbar">
+    <a routerLink="/" class="diag-brand">
+      <span class="brand-mark"><app-icon name="brain" /></span>
+      <span>LógicaPlay</span>
+    </a>
+    <a class="btn-game ghost sm" routerLink="/app/dashboard">Ir al dashboard</a>
+  </header>
+
+  <main class="diag-content">
+    @if (cargando()) {
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <span>Calculando tu nivel...</span>
+      </div>
+    } @else if (resultado(); as r) {
+      <section class="game-card card-pad">
+        <div class="flex-between mb-20">
+          <span class="pill green"><app-icon name="circle-check" /> Diagnóstico completado</span>
+          <span class="pill">Motor adaptativo local</span>
+        </div>
+
+        <div class="result-hero">
+          <div
+            class="score-circle"
+            [style.background]="
+              'conic-gradient(var(--brand) ' + r.puntaje + '%, #edeef8 0)'
+            "
+          >
+            <div class="score-inner">
+              <strong>{{ r.puntaje }}%</strong>
+              <span>PUNTAJE</span>
+            </div>
+          </div>
+
+          <div>
+            <span
+              class="pill"
+              [style.background]="nivelColor(r.nivel) + '18'"
+              [style.color]="nivelColor(r.nivel)"
+            >
+              <app-icon [name]="nivelIcono(r.nivel)" /> Nivel {{ r.nivel | titlecase }}
+            </span>
+            <h1 class="mt-12">Tu ruta personalizada está lista</h1>
+            <p class="muted mt-12">{{ r.recomendacion }}</p>
+
+            <div class="result-stats">
+              <div>
+                <strong>{{ r.aciertos }}/{{ r.total }}</strong>
+                <span>respuestas correctas</span>
+              </div>
+              <div>
+                <strong>{{ r.habilidad }}</strong>
+                <span>habilidad estimada</span>
+              </div>
+              <div>
+                <strong>{{ r.porModulo.length }}</strong>
+                <span>módulos evaluados</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2 class="mb-16">Desempeño por módulo</h2>
+        <div class="module-bars">
+          @for (modulo of r.porModulo; track modulo.modulo) {
+            <div class="module-bar-row">
+              <span>{{ moduloNombre(modulo.modulo) }}</span>
+              <div class="progress-track">
+                <div
+                  class="progress-fill"
+                  [class.orange]="anchoModulo(modulo.total, modulo.aciertos) < 60"
+                  [class.green]="anchoModulo(modulo.total, modulo.aciertos) >= 80"
+                  [style.width.%]="anchoModulo(modulo.total, modulo.aciertos)"
+                ></div>
+              </div>
+              <span>{{ modulo.aciertos }}/{{ modulo.total }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="soft-card mt-24">
+          <h3 class="mb-8"><app-icon name="bullseye" /> Recomendación de la IA adaptativa</h3>
+          <p class="muted small">{{ r.recomendacion }}</p>
+        </div>
+
+        <div class="btn-row mt-24">
+          <a class="btn-game lg" routerLink="/app/dashboard">
+            Comenzar mi ruta
+            <app-icon name="arrow-right" />
+          </a>
+          <a class="btn-game ghost lg" routerLink="/diagnostico">Repetir diagnóstico</a>
+        </div>
+      </section>
+    }
+  </main>
+</div>

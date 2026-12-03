@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+textarea.search-input {
+  resize: vertical;
+  min-height: 110px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+}

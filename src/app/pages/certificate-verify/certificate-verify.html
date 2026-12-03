@@ -1,0 +1,52 @@
+<div class="verify-page">
+  <a routerLink="/" class="verify-brand">
+    <span class="brand-mark"><app-icon name="brain" /></span>
+    <span>LógicaPlay</span>
+  </a>
+
+  @if (cargando()) {
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <span>Verificando certificado...</span>
+    </div>
+  } @else if (valido() && certificado(); as cert) {
+    <section class="game-card card-pad verify-card">
+      <span class="pill green"><app-icon name="circle-check" /> Certificado válido</span>
+      <h1 class="mt-16">Certificado verificado</h1>
+      <p class="muted mt-8">Este certificado fue emitido por LógicaPlay.</p>
+
+      <div class="soft-card mt-20">
+        <div class="verify-row">
+          <span>Estudiante</span>
+          <strong>{{ cert.estudiante }}</strong>
+        </div>
+        <div class="verify-row">
+          <span>Correo</span>
+          <strong>{{ cert.correo }}</strong>
+        </div>
+        <div class="verify-row">
+          <span>Puntaje</span>
+          <strong>{{ +cert.puntaje }}%</strong>
+        </div>
+        <div class="verify-row">
+          <span>Fecha de emisión</span>
+          <strong>{{ cert.emitido_en | date: 'dd/MM/yyyy' }}</strong>
+        </div>
+        <div class="verify-row">
+          <span>Código</span>
+          <strong class="mono">{{ cert.codigo }}</strong>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <section class="game-card card-pad verify-card">
+      <span class="pill red"><app-icon name="circle-xmark" /> Certificado no encontrado</span>
+      <h1 class="mt-16">No pudimos verificar este certificado</h1>
+      <p class="muted mt-8">
+        El código <strong class="mono">{{ codigo() }}</strong> no existe o no es válido.
+        Revisa que esté escrito correctamente.
+      </p>
+      <a class="btn-game mt-20" routerLink="/">Volver al inicio</a>
+    </section>
+  }
+</div>

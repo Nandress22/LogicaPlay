@@ -1,0 +1,40 @@
+<div class="victory-wrap">
+  @for (c of confetti; track $index) {
+    <span
+      class="confetti"
+      [style.left.%]="c.left"
+      [style.animation-delay.s]="c.delay"
+      [style.background]="c.color"
+    ></span>
+  }
+
+  <span class="victory-trophy"><app-icon name="trophy" /></span>
+  <span class="hero-badge">Pantalla 29 · Nivel completado</span>
+  <h1>¡Nivel superado!</h1>
+  <p>
+    Has completado la pantalla {{ numero() || 'actual' }} y desbloqueaste el siguiente reto de
+    tu ruta. Sigue así y llegarás al certificado.
+  </p>
+
+  @if (resultado(); as res) {
+    <div class="xp-earned"><app-icon name="bolt" /> +{{ res.xpGanado }} XP</div>
+
+    @if (res.insigniasNuevas?.length) {
+      <div class="chips-row mt-20" style="justify-content: center">
+        @for (insignia of res.insigniasNuevas; track insignia.id) {
+          <span class="pill orange">
+            <app-icon [name]="insignia.icono" /> {{ insignia.nombre }}
+          </span>
+        }
+      </div>
+    }
+  }
+
+  <div class="btn-row mt-32" style="justify-content: center">
+    <a class="btn-game orange lg" [routerLink]="rutaSiguiente()">
+      {{ textoBotonSiguiente() }}
+      <app-icon name="arrow-right" />
+    </a>
+    <a class="btn-game ghost lg" routerLink="/app/dashboard">Volver al dashboard</a>
+  </div>
+</div>
